@@ -108,28 +108,18 @@ public class Receiver {
             ioManager.error("Необходимо авторизоваться. Используйте команду 'login' или 'register'");
             return;
         }
-        
         try {
-            String key = args.length > 0 ? args[0] : ioManager.readWithRetry("Введите ключ для нового элемента: ", 3);
-            validateKey(key);
             ioManager.info("Введите данные нового элемента:");
             HumanBeing humanBeing = readHumanBeingWithRetry();
-            Response response = sendRequest("insert", new Object[]{key, humanBeing});
+
+            Response response = sendRequest("insert", new Object[]{ humanBeing });
+
             if (response != null && response.message() != null) {
-                if (response.success()) {
-                    ioManager.success(response.message());
-                } else {
-                    ioManager.error(response.message());
-                }
-            } else {
-                ioManager.error("Ответ сервера пустой или недоступен");
-            }
-        } catch (IllegalArgumentException e) {
-            ioManager.error(e.getMessage() != null ? e.getMessage() : "Ошибка в аргументах команды");
-            throw e;
+                if (response.success()) ioManager.success(response.message());
+                else ioManager.error(response.message());
+            } else ioManager.error("Ответ сервера пустой или недоступен");
         } catch (Exception e) {
             ioManager.error("Не удалось добавить элемент: " + e.getMessage());
-            throw e;
         }
     }
 
@@ -138,23 +128,25 @@ public class Receiver {
             ioManager.error("Необходимо авторизоваться. Используйте команду 'login' или 'register'");
             return;
         }
-        
-        if (args.length != 1) {
-            ioManager.error("Требуется 1 аргумент - ключ");
-            throw new IllegalArgumentException();
+        String input = (args.length > 0) ? args[0] : ioManager.readWithRetry("Введите id элемента для удаления: ", 3);
+        if (input == null || input.isBlank()) {
+            ioManager.error("id не может быть пустым");
+            return;
         }
-        String key = args[0];
-        Response response = sendRequest("remove", new Object[]{key});
-        if (response != null && response.message() != null) {
-            if (response.success()) {
-                ioManager.success(response.message());
-            } else {
-                ioManager.error(response.message());
-            }
-        } else {
-            ioManager.error("Ответ сервера пустой или недоступен");
+        try {
+            long id = Long.parseLong(input.trim());
+            Response response = sendRequest("remove", new Object[]{ id });
+            if (response != null && response.message() != null) {
+                if (response.success()) ioManager.success(response.message());
+                else ioManager.error(response.message());
+            } else ioManager.error("Ответ сервера пустой или недоступен");
+        } catch (NumberFormatException nfe) {
+            ioManager.error("id должен быть числом");
+        } catch (Exception e) {
+            ioManager.error("Не удалось удалить элемент: " + e.getMessage());
         }
     }
+
 
     public void clear(String[] args) {
         if (!isAuthenticated) {
@@ -229,30 +221,20 @@ public class Receiver {
             ioManager.error("Необходимо авторизоваться. Используйте команду 'login' или 'register'");
             return;
         }
-        
-        String key;
-        if (args.length == 0) {
-            key = ioManager.readWithRetry("Введите ключ элемента для обновления: ", 3);
-        } else {
-            key = args[0];
-        }
-        if (key == null || key.isBlank()) {
-            ioManager.error("Ключ не может быть пустым");
-            return;
-        }
-        ioManager.info("Введите новые данные для элемента:");
-        HumanBeing humanBeing = readHumanBeingWithRetry();
-        Response response = sendRequest("update", new Object[]{key, humanBeing});
-        if (response != null && response.message() != null) {
-            if (response.success()) {
-                ioManager.success(response.message());
-            } else {
-                ioManager.error(response.message());
-            }
-        } else {
-            ioManager.error("Ответ сервера пустой или недоступен");
+        try {
+            ioManager.info("Введите данные элемента для обновления:");
+            HumanBeing humanBeing = readHumanBeingWithRetry();
+            Response response = sendRequest("update", new Object[]{ humanBeing });
+
+            if (response != null && response.message() != null) {
+                if (response.success()) ioManager.success(response.message());
+                else ioManager.error(response.message());
+            } else ioManager.error("Ответ сервера пустой или недоступен");
+        } catch (Exception e) {
+            ioManager.error("Не удалось обновить элемент: " + e.getMessage());
         }
     }
+
 
     public void info(String[] args) {
         if (args.length > 0) {

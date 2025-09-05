@@ -41,6 +41,7 @@ public class CollectionManager {
         }
     }
 
+
     public static Map<String, HumanBeing> loadCollection() {
         Map<String, HumanBeing> collection = new HashMap<>();
 
