@@ -25,7 +25,6 @@ public class Receiver {
     private final LocalDateTime initDate = LocalDateTime.now();
     private final ReadWriteLock collectionLock = new ReentrantReadWriteLock();
 
-    // Кэш аутентифицированных пользователей для сессии
     private final Map<String, UserManager.User> authenticatedUsers = new HashMap<>();
 
     public Receiver(MultithreadedUdpServer server) {
@@ -62,7 +61,6 @@ public class Receiver {
     }
 
     public void processRequest(Request request, SocketAddress clientAddress) {
-        // Проверка авторизации для всех команд кроме регистрации и входа
         if (!isAuthCommand(request.commandName())) {
             UserManager.User user = authenticateUser(request.username(), request.password());
             if (user == null) {
@@ -70,7 +68,6 @@ public class Receiver {
                 return;
             }
 
-            // Проверка прав доступа для команд модификации
             if (isModificationCommand(request.commandName()) && request.payload() != null && request.payload().length > 0) {
                 String key = (String) request.payload()[0];
                 if (key != null && !CollectionManager.isItemOwnedBy(key, user.getId())) {
@@ -80,7 +77,6 @@ public class Receiver {
             }
         }
 
-        // Выполнение команды в отдельном потоке
         new Thread(() -> {
             try { Invoker.record(request.commandName());
             } catch (Throwable ignored) {}
@@ -238,56 +234,76 @@ public class Receiver {
     public void add(Request request, SocketAddress clientAddress) {
         try {
             Object[] args = request.payload();
-            if (args == null || args.length < 2) {
-                sendResponse("Ошибка: требуется ключ и объект", false, clientAddress);
+            if (args == null || args.length == 0) {
+                sendResponse("Ошибка: требуется объект HumanBeing.", false, clientAddress);
                 return;
             }
 
-            String key = (String) args[0];
-            validateKey(key);
+            HumanBeing humanBeing = null;
+            if (args[0] instanceof HumanBeing) {
+                humanBeing = (HumanBeing) args[0];
+            } else if (args.length >= 2 && args[1] instanceof HumanBeing) {
+                humanBeing = (HumanBeing) args[1];
+            }
+
+            if (humanBeing == null) {
+                sendResponse("Ошибка: требуется объект HumanBeing.", false, clientAddress);
+                return;
+            }
+
+
+            int nextId = computeNextId();
+            humanBeing.setId(nextId);
+            String key = String.valueOf(nextId);
+
 
             collectionLock.readLock().lock();
             try {
                 if (collection.containsKey(key)) {
-                    sendResponse("Ключ '" + key + "' уже существует", false, clientAddress);
+                    sendResponse("Элемент с id='" + key + "' уже существует.", false, clientAddress);
                     return;
                 }
             } finally {
                 collectionLock.readLock().unlock();
             }
 
-            HumanBeing humanBeing = (HumanBeing) args[1];
-
-            // Добавление в базу данных
             UserManager.User user = authenticateUser(request.username(), request.password());
+
             if (CollectionManager.addItem(key, humanBeing, user.getId())) {
-                // Обновление коллекции в памяти только после успешного добавления в БД
+
                 collectionLock.writeLock().lock();
                 try {
                     collection.put(key, humanBeing);
                 } finally {
                     collectionLock.writeLock().unlock();
                 }
-                sendResponse("Элемент с ключом '" + key + "' успешно добавлен", true, clientAddress);
+                sendResponse("Элемент добавлен. Присвоен id=" + nextId, true, clientAddress);
             } else {
-                sendResponse("Ошибка при добавлении элемента в базу данных", false, clientAddress);
+                sendResponse("Ошибка при добавлении элемента в базу данных.", false, clientAddress);
             }
+
         } catch (Exception e) {
             logger.severe("Error adding element: " + e.getMessage());
             sendResponse("Ошибка при добавлении элемента: " + e.getMessage(), false, clientAddress);
         }
     }
 
+
     public void update(Request request, SocketAddress clientAddress) {
         try {
             Object[] args = request.payload();
-            if (args == null || args.length < 2) {
-                sendResponse("Ошибка: требуется ключ и объект", false, clientAddress);
+            if (args == null || args.length < 1 || !(args[0] instanceof HumanBeing)) {
+                sendResponse("Ошибка: требуется объект HumanBeing (без ключа).", false, clientAddress);
                 return;
             }
 
-            String key = (String) args[0];
-            HumanBeing humanBeing = (HumanBeing) args[1];
+            HumanBeing humanBeing = (HumanBeing) args[0];
+            if (humanBeing.getId() == null) {
+                sendResponse("Ошибка: у объекта должен быть установлен id для обновления.", false, clientAddress);
+                return;
+            }
+
+            String key = String.valueOf(humanBeing.getId());
             UserManager.User user = authenticateUser(request.username(), request.password());
 
             if (CollectionManager.updateItem(key, humanBeing, user.getId())) {
@@ -297,9 +313,9 @@ public class Receiver {
                 } finally {
                     collectionLock.writeLock().unlock();
                 }
-                sendResponse("Элемент с ключом '" + key + "' успешно обновлен", true, clientAddress);
+                sendResponse("Элемент с id='" + key + "' успешно обновлён.", true, clientAddress);
             } else {
-                sendResponse("Ошибка при обновлении элемента", false, clientAddress);
+                sendResponse("Элемент не найден или не принадлежит вам.", false, clientAddress);
             }
         } catch (Exception e) {
             logger.severe("Error updating element " + e.getMessage());
@@ -307,14 +323,42 @@ public class Receiver {
         }
     }
 
+    private int computeNextId() {
+        collectionLock.readLock().lock();
+        try {
+            return collection.keySet().stream()
+                    .mapToInt(k -> {
+                        try { return Integer.parseInt(k); }
+                        catch (NumberFormatException e) { return 0; }
+                    })
+                    .max()
+                    .orElse(0) + 1;
+        } finally {
+            collectionLock.readLock().unlock();
+        }
+    }
+
     public void remove(Request request, SocketAddress clientAddress) {
         Object[] args = request.payload();
         if (args == null || args.length < 1) {
-            sendResponse("Ошибка: требуется ключ", false, clientAddress);
+            sendResponse("Ошибка: требуется id элемента.", false, clientAddress);
             return;
         }
 
-        String key = (String) args[0];
+        String key;
+        if (args[0] instanceof Number) {
+            key = String.valueOf(((Number) args[0]).longValue());
+        } else {
+            key = String.valueOf(args[0]);
+        }
+
+        try {
+            validateNumericKey(key);
+        } catch (IllegalArgumentException e) {
+            sendResponse(e.getMessage(), false, clientAddress);
+            return;
+        }
+
         UserManager.User user = authenticateUser(request.username(), request.password());
 
         if (CollectionManager.removeItem(key, user.getId())) {
@@ -324,11 +368,12 @@ public class Receiver {
             } finally {
                 collectionLock.writeLock().unlock();
             }
-            sendResponse("Элемент с ключом '" + key + "' успешно удален", true, clientAddress);
+            sendResponse("Элемент с id='" + key + "' успешно удалён.", true, clientAddress);
         } else {
-            sendResponse("Элемент с ключом '" + key + "' не найден или не принадлежит вам", false, clientAddress);
+            sendResponse("Элемент не найден или не принадлежит вам.", false, clientAddress);
         }
     }
+
 
     public void clear(Request request, SocketAddress clientAddress) {
         Object[] args = request.payload();
@@ -492,14 +537,17 @@ public class Receiver {
         sendResponse(response.toString(), true, clientAddress);
     }
 
-    private void validateKey(String key) {
+    private void validateNumericKey(String key) {
         if (key == null || key.isBlank()) {
-            throw new IllegalArgumentException("Ключ не может быть пустым");
+            throw new IllegalArgumentException("id не может быть пустым");
         }
-        if (!Pattern.matches("[a-zA-Z0-9_]+", key)) {
-            throw new IllegalArgumentException("Ключ может содержать только буквы, цифры и подчеркивание");
+        try {
+            Long.parseLong(key);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("id должен быть числом");
         }
     }
+
 
     public void loadCollection() {
         try {

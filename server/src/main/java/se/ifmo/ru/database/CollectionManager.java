@@ -41,6 +41,7 @@ public class CollectionManager {
         }
     }
 
+
     public static Map<String, HumanBeing> loadCollection() {
         Map<String, HumanBeing> collection = new HashMap<>();
 
@@ -220,12 +221,12 @@ public class CollectionManager {
         }
 
         return new HumanBeing(
-                null, // id будет сгенерирован автоматически
+                null,
                 rs.getString("name"),
                 coordinates,
                 rs.getTimestamp("creation_date").toLocalDateTime().toLocalDate(),
-                true, // realHero
-                false, // hasToothpick
+                true,
+                false,
                 rs.getInt("impact_speed"),
                 rs.getInt("minutes_of_waiting"),
                 weaponType,

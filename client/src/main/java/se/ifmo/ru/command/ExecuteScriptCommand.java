@@ -47,22 +47,25 @@ public class ExecuteScriptCommand implements Command {
     @Override
     public void execute(String[] args) {
         validateArguments(args);
-        Path scriptPath = Paths.get(args[0]).toAbsolutePath().normalize();
+
+        Path scriptPath = resolveScriptPath(args[0]);  // ← ДОЛЖНО БЫТЬ ТАК
+
         checkFileExists(scriptPath);
 
         try {
             registerScript(scriptPath);
             inputManager.pushSource(scriptPath);
-            ioManager.info("Начало выполнения скрипта: " + scriptPath.getFileName());
+            ioManager.info("Рабочая папка: " + Paths.get("").toAbsolutePath().normalize());
+            ioManager.info("Использую файл скрипта: " + scriptPath.toAbsolutePath().normalize());
 
             processScriptLines();
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         } finally {
             cleanup(scriptPath);
         }
     }
+
 
     private void processScriptLines() throws IOException {
         while (inputManager.hasInput()) {
@@ -123,17 +126,36 @@ public class ExecuteScriptCommand implements Command {
 
     private void cleanup(Path scriptPath) {
         try {
-            ioManager.popSource();
+            inputManager.popSource();
             executedScripts.remove(scriptPath.toString());
 
             if (executedScripts.isEmpty()) {
-                ioManager.exitScriptMode();
                 resetCounters();
             }
         } catch (Exception e) {
             ioManager.error("Ошибка при завершении скрипта: " + e.getMessage());
         }
     }
+
+
+    private Path resolveScriptPath(String token) {
+        if (token.contains("/") || token.contains("\\") || token.startsWith(".")) {
+            return Paths.get(token).toAbsolutePath().normalize();
+        }
+
+        Path cwd  = Paths.get("").toAbsolutePath().normalize();
+        Path data = cwd.resolve("data");
+
+        Path p = data.resolve(token);
+        if (Files.isRegularFile(p)) return p.normalize();
+
+        p = cwd.resolve(token);
+        if (Files.isRegularFile(p)) return p.normalize();
+
+        return cwd.resolve(token).toAbsolutePath().normalize();
+    }
+
+
 
     private void resetCounters() {
         currentLineNumber = 0;

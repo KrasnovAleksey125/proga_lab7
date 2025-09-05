@@ -65,6 +65,7 @@ public class UdpClient {
             }
             try {
                 Thread.sleep(50);
+                Thread.sleep(50);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return null;

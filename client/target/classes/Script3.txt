@@ -1,1 +1,0 @@
-execute_script /Users/fr2eof/IdeaProjects/web_rebase_test/lab6/client/src/main/resources/Script.txt

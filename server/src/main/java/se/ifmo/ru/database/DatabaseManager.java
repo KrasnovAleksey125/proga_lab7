@@ -38,7 +38,6 @@ public class DatabaseManager {
 
     private static void createTables() {
         try (Connection connection = getConnection()) {
-            // Создание таблицы пользователей
             String createUsersTable = """
                     CREATE TABLE IF NOT EXISTS users (
                         id SERIAL PRIMARY KEY,
@@ -48,7 +47,6 @@ public class DatabaseManager {
                     )
                     """;
 
-            // Создание таблицы коллекции
             String createCollectionTable = """
                     CREATE TABLE IF NOT EXISTS collection (
                         id SERIAL PRIMARY KEY,

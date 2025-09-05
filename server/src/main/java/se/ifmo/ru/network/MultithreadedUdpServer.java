@@ -19,10 +19,9 @@ public class MultithreadedUdpServer {
     private final int port;
     private DatagramChannel channel;
     private final AtomicBoolean running = new AtomicBoolean(false);
-    
-    // ForkJoinPool для многопоточного чтения запросов
+
     private final ForkJoinPool readPool = new ForkJoinPool();
-    // CachedThreadPool для многопоточной отправки ответов
+
     private final ExecutorService sendPool = Executors.newCachedThreadPool();
     
     public MultithreadedUdpServer(int port) {
