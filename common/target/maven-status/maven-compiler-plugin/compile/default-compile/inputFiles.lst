@@ -1,0 +1,11 @@
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/dto/Request.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/dto/Response.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/model/Car.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/model/Coordinates.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/model/HumanBeing.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/model/Mood.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/model/WeaponType.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/util/DateSerializer.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/util/HumanBeingJsonConverter.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/util/LocalDateSerializer.java
+/Users/fr2eof/IdeaProjects/lab7/common/src/main/java/se/ifmo/ru/validation/Validator.java

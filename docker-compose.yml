@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # PostgreSQL база данных
+  postgres:
+    image: postgres:15-alpine
+    container_name: lab7_postgres
+    env_file:
+      - docker-compose.env
+    environment:
+      POSTGRES_DB: studs
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - lab7_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d studs"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Сервер приложения
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lab7_server
+    env_file:
+      - docker-compose.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "6789:6789/udp"
+    networks:
+      - lab7_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  lab7_network:
+    driver: bridge

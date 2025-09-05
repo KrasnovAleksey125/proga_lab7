@@ -1,0 +1,67 @@
+{
+  "19": {
+    "id": 1748259716159,
+    "name": "Виктор",
+    "coordinates": {
+      "X": 2000.0,
+      "Y": 400.0
+    },
+    "creationDate": 1748259716159,
+    "salary": 40000.0,
+    "startDate": "2024-04-30",
+    "position": "BAKER",
+    "status": "RECOMMENDED_FOR_PROMOTION"
+  },
+  "18": {
+    "id": 1748259716159,
+    "name": "Алина",
+    "coordinates": {
+      "X": 2000.0,
+      "Y": 400.0
+    },
+    "creationDate": 1748259716159,
+    "salary": 40000.0,
+    "startDate": "2024-04-30",
+    "position": "BAKER",
+    "status": "RECOMMENDED_FOR_PROMOTION"
+  },
+  "17": {
+    "id": 1748259716159,
+    "name": "Вероника",
+    "coordinates": {
+      "X": 2000.0,
+      "Y": 400.0
+    },
+    "creationDate": 1748259716159,
+    "salary": 40000.0,
+    "startDate": "2024-04-30",
+    "position": "BAKER",
+    "status": "RECOMMENDED_FOR_PROMOTION"
+  },
+  "16": {
+    "id": 1748259716158,
+    "name": "Виктор",
+    "coordinates": {
+      "X": 2000.0,
+      "Y": 400.0
+    },
+    "creationDate": 1748259716158,
+    "salary": 40000.0,
+    "startDate": "2024-04-30",
+    "position": "BAKER",
+    "status": "RECOMMENDED_FOR_PROMOTION"
+  },
+  "15": {
+    "id": 1748259716158,
+    "name": "Виктория",
+    "coordinates": {
+      "X": 17.0,
+      "Y": 5.0
+    },
+    "creationDate": 1748259716158,
+    "salary": 31777.0,
+    "startDate": "2023-04-30",
+    "position": "BAKER",
+    "status": "RECOMMENDED_FOR_PROMOTION"
+  }
+}

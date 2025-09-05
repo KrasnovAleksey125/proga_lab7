@@ -1,0 +1,12 @@
+se/ifmo/ru/model/WeaponType.class
+se/ifmo/ru/model/Coordinates.class
+se/ifmo/ru/util/HumanBeingJsonConverter$1.class
+se/ifmo/ru/validation/Validator.class
+se/ifmo/ru/util/LocalDateSerializer.class
+se/ifmo/ru/util/HumanBeingJsonConverter.class
+se/ifmo/ru/model/Car.class
+se/ifmo/ru/util/DateSerializer.class
+se/ifmo/ru/model/Mood.class
+se/ifmo/ru/dto/Response.class
+se/ifmo/ru/dto/Request.class
+se/ifmo/ru/model/HumanBeing.class
